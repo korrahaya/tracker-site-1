@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f6e56">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>متابعة المستخلصات</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--mute:#6b7280;--line:#e3e1da;--accent:#0f6e56;--accent-ink:#fff;--warn:#b45309;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1e2125;--ink:#ecebe6;--mute:#9aa0a8;--line:#2e3238;--accent:#3dbf98;--accent-ink:#0b1d17;--warn:#f0a95c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:90px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.who{font-size:12px;font-weight:400;background:none;border:1px solid var(--line);border-radius:99px;padding:3px 10px;cursor:pointer;color:var(--mute)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.banner{margin:10px 14px 0;padding:9px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.banner.warn{color:var(--warn);border-color:var(--warn)}
+main{padding:10px 14px;display:grid;gap:10px;max-width:900px;margin:auto}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;transition:box-shadow .3s}
+.item.flash{box-shadow:0 0 0 3px var(--accent)}
+.row1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.co{font-weight:600}
+.proj{color:var(--mute);font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.badge{flex:none;font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.s-review{color:#b45309}.s-reviewed{color:#2563eb}.s-approval{color:#7c3aed}.s-sign{color:#c2410c}.s-signed{color:#0f766e}.s-done{color:#6b7280}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.fab{position:fixed;bottom:18px;inset-inline-start:18px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:99px;padding:14px 22px;font:600 16px inherit;box-shadow:0 4px 14px #0004;cursor:pointer;z-index:6}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;z-index:20;max-width:90vw}
+.ov{position:fixed;inset:0;background:#0007;z-index:10;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px 28px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{font-size:17px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.del{color:#c0392b}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}
+.chk input{width:22px;height:22px;flex:none}
+.sec{margin-top:18px;font-weight:600;font-size:14px}
+.cm{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);margin-top:6px}
+.cm small{color:var(--mute);display:block}
+.x{background:none;border:0;font-size:22px;color:var(--mute);cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>📑 متابعة المستخلصات</span><button class="who" id="who"></button></h1>
+  <input id="q" type="search" placeholder="بحث: رقم جاري / وارد / شركة / مشروع…">
+  <div class="chips" id="chips"></div>
+</header>
+<div id="banner"></div>
+<main id="list"></main>
+<button class="fab" id="add">＋ مستخلص</button>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyDwLdkPW492WYZcICIonUUY4dl5WPEsNY8",authDomain:"tracker-be027.firebaseapp.com",projectId:"tracker-be027",storageBucket:"tracker-be027.firebasestorage.app",messagingSenderId:"1046234596447",appId:"1:1046234596447:web:e3c8703913845b2a8cc7ea"});
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const SEED=[{"id": "r01", "company": "ريدكون - جامعة (اختفاء)", "serial": "14", "incoming": "7673", "date": "2026-09-21", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r02", "company": "رويال تاتش", "serial": "21", "incoming": "82078", "date": "2026-10-11", "status": "review", "assignee": "", "signed": false, "notes": "⚠ راجع رقم الوارد (مكتوب 82078)", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r03", "company": "جنيث - c19", "serial": "21", "incoming": "8481", "date": "2026-10-20", "status": "review", "assignee": "", "signed": false, "notes": "⚠ راجع التاريخ (مكتوب 20/10/20256)", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r04", "company": "رويال تاتش - المنطقة الشاطئية", "serial": "7", "incoming": "9138", "date": "2026-11-08", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r05", "company": "اوراسكوم - الزرائية", "serial": "22", "incoming": "9254", "date": "2026-11-10", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r06", "company": "الشمس - كمبوند 700 فدان", "serial": "57", "incoming": "9500", "date": "2026-11-17", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r07", "company": "ريدكون - ابراج العالمين - LD06", "serial": "15", "incoming": "9677", "date": "2026-11-22", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r08", "company": "اوراسكوم - الزراعية - المرحلة الثانية", "serial": "71", "incoming": "9644", "date": "2026-11-23", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r09", "company": "الجمعية التعاونية للتركيبات والانشاءات (العمال الزراعيين بالميادين)", "serial": "58", "incoming": "9506", "date": "2026-11-23", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r10", "company": "اوراسكوم - ابراج مارينا", "serial": "1", "incoming": "9711", "date": "2026-11-24", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r11", "company": "اوراسكوم - كمبوند 700 فدان", "serial": "57", "incoming": "9727", "date": "2026-11-24", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r12", "company": "المدينة المنورة - الاعمدة الذكية بعمرات كمبوند", "serial": "6", "incoming": "9806", "date": "2026-11-24", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r13", "company": "جهاز مشروعات الخدمة الوطنية - الاعمدة الذكية بعمرات كمبوند", "serial": "1", "incoming": "9754", "date": "2026-11-25", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r14", "company": "ابو الوفا", "serial": "12", "incoming": "9714", "date": "2026-11-25", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r15", "company": "اشراف - ECG - العي الاثني 46", "serial": "63", "incoming": "9803", "date": "2026-11-25", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r16", "company": "يثرب - امر استناد 89", "serial": "63", "incoming": "9805", "date": "2026-11-25", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r17", "company": "يثرب - امر استناد 90", "serial": "8", "incoming": "9804", "date": "2026-11-26", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r18", "company": "اوراسكوم - ابراج LD01", "serial": "81", "incoming": "9808", "date": "2026-11-29", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r19", "company": "اشراف IDG - ادارة", "serial": "27", "incoming": "9113", "date": "2026-11-29", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r20", "company": "جهاز مشروعات الخدمة الوطنية - مصاعد كمبوند 700 فدان", "serial": "11", "incoming": "9860", "date": "2026-11-29", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r21", "company": "جيفكو - سكن مصر", "serial": "27", "incoming": "9908", "date": "2026-11-29", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r22", "company": "كميت - كمبوند 700 فدان", "serial": "8", "incoming": "9894", "date": "2026-11-29", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r23", "company": "سيالك - جامعة", "serial": "59", "incoming": "9857", "date": "2026-11-29", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r24", "company": "ماجيك - كمبوند 700 فدان - مخارج الاسكندرية للانشاءات", "serial": "9", "incoming": "9859", "date": "2026-11-30", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r25", "company": "البدري - كمبوند 700 فدان - المرحلة الثانية", "serial": "6", "incoming": "9863", "date": "2026-11-30", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r26", "company": "السويدي للكابلات - منطقة ج - كمبوند 700 فدان", "serial": "8", "incoming": "9935", "date": "2026-11-30", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r27", "company": "درة - ابراج شاطئية - LD05", "serial": "73", "incoming": "9868", "date": "2026-11-30", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r28", "company": "العشماوي", "serial": "7", "incoming": "9936", "date": "2026-12-01", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r29", "company": "ريدكون - العي الاثني", "serial": "61", "incoming": "9930", "date": "2026-12-01", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}, {"id": "r30", "company": "حسن علام - ابراج شاطئية - LD00", "serial": "79", "incoming": "9921", "date": "2026-12-02", "status": "review", "assignee": "", "signed": false, "notes": "", "comments": [], "updatedBy": "", "updatedAt": 1796803000000}];
+const STATUSES=[["review","جاري المراجعة"],["reviewed","تمت المراجعة"],["approval","جاري الاعتماد"],["sign","في انتظار التوقيع"],["signed","تم التوقيع"],["done","منتهي"]];
+const SL=Object.fromEntries(STATUSES);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let me=ls.get("me")||"";
+let items=[],filter="all",qtext="",prev=new Map(),first=true,openId=null,pending=false;
+
+const fdate=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(iso||"");return m?`${m[3]}/${m[2]}/${m[1]}`:(iso||"")};
+const nowStr=()=>new Date().toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"});
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}
+
+/* ---------- name / password dialogs ---------- */
+$("who").onclick=()=>nameDialog();
+const setWho=()=>$("who").textContent=me?"👤 "+me:"👤 اكتب اسمك";
+function nameDialog(cb){
+  $("sheet").innerHTML=`<h2>اسمك</h2><label>يظهر في التعليقات ويُعلم زملاءك بمن عدّل</label><input id="nm" value="${esc(me)}" placeholder="م/ ..."><div class="acts"><button class="btn pri" id="ok">حفظ</button></div>`;
+  $("ov").classList.add("on");
+  $("ok").onclick=()=>{me=$("nm").value.trim();ls.set("me",me);setWho();$("ov").classList.remove("on");cb&&cb()};
+}
+/* ---------- rendering ---------- */
+function render(){
+  const q=qtext.trim().toLowerCase();
+  const counts={all:items.length};STATUSES.forEach(([k])=>counts[k]=0);items.forEach(i=>counts[i.status]=(counts[i.status]||0)+1);
+  $("chips").innerHTML=[["all","الكل"],...STATUSES].map(([k,l])=>`<button class="chip ${filter===k?"on":""}" data-k="${k}">${l} (${counts[k]||0})</button>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filter=b.dataset.k;render()});
+  const rows=items.filter(i=>(filter==="all"||i.status===filter)&&(!q||[i.company,i.serial,i.incoming,i.notes,i.assignee].join(" ").toLowerCase().includes(q)))
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  $("list").innerHTML=rows.length?rows.map(i=>`<div class="item" data-id="${esc(i.id)}">
+    <div class="row1"><div><div class="co">${esc(i.company)}</div></div><span class="badge s-${esc(i.status)}">${esc(SL[i.status]||i.status)}</span></div>
+    <div class="meta"><span>رقم جاري: <b>${esc(i.serial)}</b></span><span>وارد: <b>${esc(i.incoming)}</b></span><span>📅 ${esc(fdate(i.date))}</span>${i.assignee?`<span>مع: ${esc(i.assignee)}</span>`:""}<span>${i.signed?"✅ موقّع":"⏳ لم يوقّع"}</span></div>
+    ${i.notes?`<div class="proj" style="margin-top:6px">${esc(i.notes)}</div>`:""}</div>`).join(""):`<div class="empty">لا توجد مستخلصات. اضغط ＋ مستخلص لإضافة أول واحد.</div>`;
+  $("list").querySelectorAll(".item").forEach(e=>e.onclick=()=>openForm(e.dataset.id));
+}
+$("q").oninput=e=>{qtext=e.target.value;render()};
+
+function openForm(id){
+  const cur=id?items.find(i=>i.id===id):null;openId=id||null;
+  const d=cur||{company:"",serial:"",incoming:"",date:new Date().toISOString().slice(0,10),status:"review",assignee:"",signed:false,notes:"",comments:[]};
+  $("sheet").innerHTML=`<h2><span>${cur?"تفاصيل المستخلص":"مستخلص جديد"}</span><button class="x" id="cl">×</button></h2>
+  <label>الشركة والمشروع</label><input id="f_company" value="${esc(d.company)}">
+  <div class="g2"><div><label>رقم جاري</label><input id="f_serial" inputmode="numeric" value="${esc(d.serial)}"></div>
+  <div><label>رقم وارد (الأرشيف)</label><input id="f_incoming" inputmode="numeric" value="${esc(d.incoming)}"></div></div>
+  <div class="g2"><div><label>تاريخ دخوله الإدارة</label><input id="f_date" type="date" value="${esc(d.date)}"></div>
+  <div><label>الحالة</label><select id="f_status">${STATUSES.map(([k,l])=>`<option value="${k}" ${d.status===k?"selected":""}>${l}</option>`).join("")}</select></div></div>
+  <label>مع من الآن / للتوقيع من (م/ ...)</label><input id="f_assignee" value="${esc(d.assignee)}">
+  <label class="chk"><input type="checkbox" id="f_signed" ${d.signed?"checked":""}> <span>تم التوقيع</span></label>
+  <label>ملاحظات</label><textarea id="f_notes">${esc(d.notes)}</textarea>
+  <div class="acts"><button class="btn pri" id="sv">حفظ</button>${cur?'<button class="btn del" id="dl">حذف</button>':""}</div>
+  ${cur?`<div class="sec">💬 التعليقات</div><div id="cms"></div><div style="display:flex;gap:8px;margin-top:8px"><input id="cmt" placeholder="اكتب تعليقاً…"><button class="btn" id="cmb">إرسال</button></div>`:""}`;
+  $("ov").classList.add("on");$("cl").onclick=closeSheet;
+  if(cur)paintThread(cur);
+  $("sv").onclick=()=>{
+    if(!me)return nameDialog(()=>openForm(id));
+    const n={company:$("f_company").value.trim(),serial:$("f_serial").value.trim(),incoming:$("f_incoming").value.trim(),date:$("f_date").value,status:$("f_status").value,assignee:$("f_assignee").value.trim(),signed:$("f_signed").checked,notes:$("f_notes").value.trim()};
+    if(!n.company){toast("اكتب اسم الشركة/المشروع");return}
+    const rec={...(cur||{}),...n,comments:cur?.comments||[],updatedBy:me,updatedAt:Date.now()};delete rec.id;
+    save(id||("d"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),rec);closeSheet();
+  };
+  if(cur){
+    $("dl").onclick=()=>{if($("dl").dataset.sure){remove(id);closeSheet()}else{$("dl").dataset.sure=1;$("dl").textContent="اضغط مرة أخرى للتأكيد"}};
+    $("cmb").onclick=()=>{
+      const t=$("cmt").value.trim();if(!t)return;if(!me)return nameDialog(()=>openForm(id));
+      const c=items.find(i=>i.id===id);const rec={...c,comments:[...(c.comments||[]),{by:me,at:nowStr(),text:t}],updatedBy:me,updatedAt:Date.now()};delete rec.id;
+      save(id,rec);$("cmt").value="";
+    };
+  }
+}
+function paintThread(c){
+  if(!$("cms"))return;
+  $("cms").innerHTML=(c.comments||[]).map(x=>`<div class="cm">${esc(x.text)}<small>${esc(x.by)} · ${esc(x.at)}</small></div>`).join("")||`<div class="proj">لا تعليقات</div>`;
+}
+function closeSheet(){$("ov").classList.remove("on");openId=null}
+$("ov").onclick=e=>{if(e.target===$("ov"))closeSheet()};
+$("add").onclick=()=>openForm();
+
+/* ---------- data (Firebase Firestore) ---------- */
+const ref=id=>doc(db,"docs",id);
+function save(id,rec){setDoc(ref(id),rec).catch(()=>toast("تعذّر الحفظ"))}
+function remove(id){deleteDoc(ref(id)).catch(()=>toast("تعذّر الحذف"))}
+function netBanner(){
+  $("banner").innerHTML=!navigator.onLine?`<div class="banner warn">📴 بدون إنترنت — التعديلات محفوظة على جهازك وستُرسل تلقائياً</div>`:pending?`<div class="banner warn">⏳ جاري إرسال التعديلات…</div>`:"";
+}
+function apply(list,pend,fromCache){
+  pending=pend;
+  const m=new Map(list.map(i=>[i.id,i.updatedAt||0]));
+  if(!first){
+    list.forEach(i=>{
+      if((prev.get(i.id)||0)!==(i.updatedAt||0)&&i.updatedBy&&i.updatedBy!==me){
+        toast(`🔔 ${i.updatedBy} عدّل: ${String(i.company).slice(0,30)}`);
+        setTimeout(()=>{const e=document.querySelector(`.item[data-id="${CSS.escape(i.id)}"]`);if(e){e.classList.add("flash");setTimeout(()=>e.classList.remove("flash"),3000)}},50);
+      }
+    });
+  }
+  if(!fromCache)first=false;
+  prev=m;items=list;render();netBanner();
+  if(openId){const c=items.find(i=>i.id===openId);if(c)paintThread(c)}
+}
+let seedChecked=false;
+async function seed(){
+  const b=writeBatch(db);
+  SEED.forEach(r=>{const {id,...x}=r;b.set(ref(id),x)});
+  b.set(ref("_seeded"),{seeded:true,company:"_"});
+  await b.commit();
+}
+onSnapshot(collection(db,"docs"),{includeMetadataChanges:true},snap=>{
+  const list=snap.docs.filter(d=>!d.id.startsWith("_")).map(d=>({id:d.id,...d.data()}));
+  if(!snap.metadata.fromCache&&!seedChecked){seedChecked=true;if(!snap.docs.some(d=>d.id==="_seeded"))seed().catch(()=>{})}
+  apply(list,snap.metadata.hasPendingWrites,snap.metadata.fromCache);
+},()=>{$("banner").innerHTML=`<div class="banner warn">تعذّر الاتصال بقاعدة البيانات</div>`});
+addEventListener("online",netBanner);
+addEventListener("offline",netBanner);
+setWho();render();netBanner();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
